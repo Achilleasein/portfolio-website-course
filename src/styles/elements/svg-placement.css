@@ -1,0 +1,24 @@
+.pcb-image {
+    position: fixed;          /* Use fixed positioning */
+    top: var(--navigation-height);  /* Align with the top, adjusting navigation bar height*/
+    object-fit: scale-down;
+    transform: scale(0.2);
+    transform-origin: top center;
+    z-index: 0;
+    height: calc(100vh - var(--navigation-height));
+    width: 50vw;
+    opacity: 1;
+    pointer-events: none;        /* Make them non-interactive */
+}
+
+.left-pcb {
+    right: 50%;
+    transform: scale(0.7) translateX(-50%);
+    opacity: 0.7;
+}
+
+.right-pcb {
+    left: 50%;
+    transform: scale(0.7) translateX(50%);
+    opacity: 0.7;
+}

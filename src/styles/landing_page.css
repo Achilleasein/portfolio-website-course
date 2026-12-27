@@ -1,0 +1,220 @@
+@import url('main_page_css/base.css');
+@import url('main_page_css/dark-mode.css');
+@import url('main_page_css/footer.css');
+@import url('main_page_css/header.css');
+@import url('main_page_css/main.css');
+@import url('main_page_css/nav.css');
+@import url('main_page_css/project.css');
+@import url('main_page_css/returnbutton.css');
+
+html,
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    background-color: #1e1e2e;
+    color: #cdd6f4;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-container {
+    position: relative; /* Important for positioning PCB images */
+    min-height: 100vh; /* Ensure full height */
+    overflow: hidden; /* Prevent horizontal scroll */
+}
+
+.center-body {
+    max-width: 1400px;
+    margin: 0 auto;
+    flex: 1;
+    position: relative; /* Ensure content is above the PCB images */
+    z-index: 1; /* Put content above background */
+}
+
+/* The circuit background (PCBBackground) is a positioned layer inside
+   .center-body, so it painted on top of the unpositioned page content: its
+   lines crossed the cards' text and even the captcha. Lift the content above it. */
+#main-content {
+    position: relative;
+    z-index: 1;
+}
+
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    margin: 0;
+    color: #89b4fa;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+a:hover {
+    color: #89b4fa;
+    text-decoration: underline;
+}
+
+.a-inline-href {
+    color: #89b4fa; /* site accent; meets WCAG AA contrast on the dark cards */
+    text-decoration: underline; /* Add underline for better visibility */
+    font-weight: bold; /* Optional: Make the link bold */
+}
+
+.a-inline-href:hover {
+    color: #b4befe; /* lighter on hover (the old darker blue failed contrast) */
+    text-decoration: none; /* Optional: Remove underline on hover */
+}
+
+/* Long content (articles): no hover zoom */
+.card.card-static:hover {
+    transform: none;
+}
+
+.experience-list {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Each role reads like a line in a terminal: "> Company · Role" */
+.experience-list li {
+    padding-left: 1.4em;
+}
+
+.experience-list h3::before {
+    content: ">";
+    display: inline-block;
+    width: 1.4em;
+    margin-left: -1.4em;
+    color: var(--terminal-color, #9ecef4);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.experience-list h3 {
+    margin: 0 0 4px;
+    font-size: 1.1em;
+}
+
+.experience-list p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.experience-role {
+    color: #cdd6f4;
+    font-weight: normal;
+}
+
+/* Same "> " terminal marker as the Experience entries, so every list on the
+   home page looks alike. */
+.community-list {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+}
+
+.community-list li {
+    margin-bottom: 8px;
+    line-height: 1.5;
+    padding-left: 1.4em;
+}
+
+.community-list li::before {
+    content: ">";
+    display: inline-block;
+    width: 1.4em;
+    margin-left: -1.4em;
+    color: var(--terminal-color, #9ecef4);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+main,
+
+.page-main {
+    padding: 10px;
+}
+
+.center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+    .center-body {
+        max-width: 90%; /* Adjust max-width for smaller screens */
+    }
+
+    main,
+
+    .page-main {
+        padding: 15px; /* Adjust padding for smaller screens */
+    }
+}
+
+@media (max-width: 768px) {
+    /* Full width with a small gutter (the page used to be scaled down
+       with transform: scale(), which shrank text and left wide margins) */
+    .center-body {
+        max-width: 100%;
+        padding: 0 12px;
+    }
+
+    main,
+
+    .page-main {
+        padding: 10px; /* Adjust padding for smaller screens */
+    }
+
+    .card {
+        width: 100%; /* Make cards full width on smaller screens */
+    }
+}
+
+@media (max-width: 480px) {
+
+    main,
+
+    .page-main {
+        padding: 5px; /* Adjust padding for smaller screens */
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        font-size: 1.2em; /* Adjust font size for smaller screens */
+    }
+
+    .card {
+        width: 100%; /* Make cards full width on smaller screens */
+        padding: 10px; /* Adjust padding for smaller screens */
+    }
+}
+/* 404 title is the page's <h1>, sized like the <h2> it used to be */
+.not-found-title {
+    font-size: 1.5em;
+}
+
+/* Terminal-style reveal (useTerminalReveal.ts): each block is "printed"
+   top to bottom in a few quick steps, like a line appearing in a terminal. */
+.tl-reveal {
+    animation: tl-print 0.14s steps(4, end) both;
+}
+
+@keyframes tl-print {
+    from { clip-path: inset(0 0 100% 0); opacity: 0.4; }
+    to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tl-reveal { animation: none; }
+}

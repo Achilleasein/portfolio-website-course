@@ -1,0 +1,41 @@
+# Rename to dependabot.yml to turn it on. It needs a dev branch.
+# Once a week, on Sunday, every update for the site, the functions and the
+# GitHub Actions comes as one PR against dev (the "weekly" group).
+# The PR runs the usual checks (typecheck, build, function tests), then the
+# dependabot_merge job in firebase-hosting-pull-request.yml merges it into
+# dev if tools/dependabot/check-update.mjs finds nothing to review. Updates
+# reach the live site with the next dev -> main release.
+# cooldown: only propose versions at least 14 days old (the project's rule
+# for new dependencies). Security updates are not delayed by it.
+# Dependabot reads this file from the default branch (main), so changes
+# take effect after a release.
+version: 2
+
+multi-ecosystem-groups:
+  weekly:
+    schedule:
+      interval: weekly
+      day: sunday
+      time: "05:00" # UTC
+    target-branch: dev
+    commit-message:
+      prefix: "deps"
+
+updates:
+  # Website and Cloud Functions
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /functions
+    multi-ecosystem-group: weekly
+    patterns: ["*"]
+    cooldown:
+      default-days: 14
+
+  # GitHub Actions used by the workflows
+  - package-ecosystem: github-actions
+    directory: /
+    multi-ecosystem-group: weekly
+    patterns: ["*"]
+    cooldown:
+      default-days: 14

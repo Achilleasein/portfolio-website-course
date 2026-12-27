@@ -1,0 +1,28 @@
+/* Footer */
+footer {
+    text-align: center;
+    margin-top: 20px;
+    color: #cdd6f4;
+    font-size: 0.9em;
+}
+
+.icon {
+    font-size: 20px;
+    color: white;
+}
+
+footer a {
+    color: #89b4fa;
+    text-decoration: none;
+}
+
+/* A little breathing room around the LinkedIn | GitHub icons */
+.social-links a {
+    display: inline-block;
+    margin: 0 4px;
+    vertical-align: middle;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}

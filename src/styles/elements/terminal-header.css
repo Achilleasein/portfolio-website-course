@@ -1,0 +1,232 @@
+/* Live-text terminal header (components/TerminalHeader.tsx).
+   Colours follow the terminal in hello_world.gif. */
+.lt-header {
+    --lt-bg: #012f47;
+    --lt-fg: #e0e0e0;
+    --lt-green: #4ec94e;
+    --lt-blue: #6ea8ff;
+    --lt-magenta: #c678dd;
+    --lt-red: #e06c75;
+    --lt-orange: #e5a05b;
+    --lt-tilde: #5c7cfa;
+    --lt-font-size: clamp(11px, 1.35vw, 15px);
+
+    width: 100%;
+    height: 200px; /* same height as the GIF header */
+    box-sizing: border-box;
+    position: relative;
+    z-index: 99999;
+}
+
+.lt-window {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--lt-bg);
+    color: var(--lt-fg);
+    font-family: "Ubuntu Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    font-size: var(--lt-font-size);
+    line-height: 1.3;
+    overflow: hidden;
+    text-align: left;
+}
+
+.lt-titlebar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 10px;
+    background: #000;
+    color: #ddd;
+    font-family: system-ui, sans-serif;
+    font-size: 12px;
+}
+
+.lt-title-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #e95420;
+}
+
+.lt-title {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lt-controls {
+    display: flex;
+    gap: 2px;
+}
+
+/* Window buttons: minimize, maximize (full screen) and close */
+.lt-control {
+    min-width: 24px;
+    min-height: 20px;
+    padding: 0 6px;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1;
+    color: #aaa;
+    background: transparent;
+    border: 0;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.lt-control:hover {
+    color: #fff;
+    background: #333;
+}
+
+.lt-control-close:hover {
+    background: #c0392b;
+}
+
+.lt-body {
+    flex: 1;
+    padding: 4px 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.lt-body-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Minimized: only the title bar is left */
+.lt-header.is-minimized {
+    height: auto;
+}
+
+/* Maximized: the browser's full-screen mode, or (where that isn't
+   available, e.g. iPhones) stretched over the whole page */
+.lt-window:fullscreen {
+    --lt-font-size: clamp(14px, 2.2vw, 28px);
+}
+
+.lt-header.is-maximized .lt-window {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    --lt-font-size: clamp(14px, 2.2vw, 28px);
+}
+
+/* Closed: a one-line way to bring it back */
+.lt-closed {
+    padding: 6px 10px;
+    text-align: left;
+}
+
+.lt-reopen {
+    padding: 2px 8px;
+    font-family: "Ubuntu Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: #9ecef4;
+    background: transparent;
+    border: 1px solid #414868;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.lt-reopen:hover {
+    border-color: #89b4fa;
+    color: #cdd6f4;
+}
+
+.lt-line {
+    white-space: pre;
+    min-height: 1.3em;
+}
+
+/* Prompt */
+.lt-user,
+.lt-host { color: var(--lt-green); }
+.lt-path { color: var(--lt-blue); }
+
+/* vim syntax colours */
+.lt-pre { color: var(--lt-magenta); }
+.lt-type { color: var(--lt-green); }
+.lt-str { color: var(--lt-red); }
+.lt-kw,
+.lt-num { color: var(--lt-orange); }
+.lt-tilde { color: var(--lt-tilde); }
+.lt-status { margin-top: auto; }
+
+.lt-cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.1em;
+    vertical-align: text-bottom;
+    background: var(--lt-fg);
+    animation: lt-blink 1s step-end infinite;
+}
+
+@keyframes lt-blink {
+    50% { opacity: 0; }
+}
+
+/* Narrow screens: drop the hostname so commands fit on one line */
+@media (max-width: 600px) {
+    .lt-host { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lt-cursor { animation: none; }
+}
+
+/* ---- Typing in the terminal (the sl joke) ---- */
+.lt-body {
+    position: relative;
+}
+
+.lt-body.is-interactive {
+    cursor: text;
+}
+
+/* The real input is invisible; what you type is drawn at the prompt.
+   16px keeps iOS from zooming in when it's focused. */
+.lt-input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    font-size: 16px;
+    pointer-events: none;
+}
+
+/* A ring around the window while you can type */
+.lt-window:has(.lt-input:focus-visible) {
+    outline: 2px solid #89b4fa;
+    outline-offset: -2px;
+}
+
+/* The sl train: a grid of characters redrawn every step (TerminalHeader.tsx).
+   Smaller type than the shell, so the 10-row locomotive and its smoke fit. */
+.lt-train {
+    position: absolute;
+    inset: 4px 8px;
+    overflow: hidden;
+    font-size: calc(var(--lt-font-size) * 0.7);
+    line-height: 1.1;
+    white-space: pre;
+}
+
+.lt-train-line {
+    height: 1.1em;
+}
+
+.lt-train-probe {
+    position: absolute;
+    visibility: hidden;
+}

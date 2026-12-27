@@ -1,0 +1,6 @@
+node_modules/
+lib/
+# Local emulator secrets (firebase functions:secrets:set is used in production)
+.secret.local
+# Copied from ../docs at build time (see the build script)
+docs/

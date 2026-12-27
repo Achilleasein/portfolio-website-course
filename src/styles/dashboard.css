@@ -1,0 +1,367 @@
+/* Private dashboard (content/dashboard/MasterDashboard.tsx) */
+.db {
+    --db-bar: #6b96ea; /* validated against the card surface: contrast >= 3:1, lightness band */
+    --db-bar-active: #89b4fa;
+    --db-muted: #a6adc8;
+}
+
+.db .card:hover {
+    transform: none; /* no hover zoom on data */
+}
+
+.db-muted {
+    color: var(--db-muted);
+    margin: 0;
+}
+
+.db-signin {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.db-signin p {
+    margin: 0;
+}
+
+/* Toolbar: date range left, account right */
+.db-toolbar {
+    width: 90%;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.db-ranges {
+    display: flex;
+    gap: 6px;
+}
+
+.db-range {
+    padding: 6px 12px;
+    font: inherit;
+    color: #cdd6f4;
+    background: transparent;
+    border: 1px solid #414868;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.db-range[aria-pressed="true"] {
+    background: #32325c;
+    border-color: #89b4fa;
+}
+
+.db-user {
+    color: var(--db-muted);
+    font-size: 0.9em;
+}
+
+.db-link-button {
+    padding: 0;
+    font: inherit;
+    color: #89b4fa;
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Stat tiles */
+.db-tiles {
+    width: 90%;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+}
+
+.db-tiles .card {
+    width: auto;
+    margin: 0;
+}
+
+.db-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.db-tile-label {
+    color: var(--db-muted);
+    font-size: 0.9em;
+}
+
+.db-tile-value {
+    font-size: 2em;
+    font-weight: 600;
+    color: #cdd6f4;
+}
+
+.db-tile-hero .db-tile-value {
+    font-size: 3em; /* the one number the dashboard leads with */
+    line-height: 1.1;
+}
+
+.db-tile-sub {
+    color: var(--db-muted);
+    font-size: 0.85em;
+}
+
+.db-card h2 {
+    margin-bottom: 12px;
+    font-size: 1.1em;
+}
+
+.db-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+
+/* Chart */
+.dv-chart {
+    position: relative;
+    width: 100%;
+}
+
+.dv-chart svg {
+    display: block;
+}
+
+.dv-grid {
+    stroke: #414868;
+    stroke-width: 1;
+}
+
+.dv-tick {
+    fill: var(--db-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.dv-bar {
+    fill: var(--db-bar);
+}
+
+.dv-bar.is-active {
+    fill: var(--db-bar-active);
+}
+
+.dv-hit {
+    fill: transparent;
+}
+
+.dv-tooltip {
+    position: absolute;
+    width: 120px;
+    padding: 6px 8px;
+    pointer-events: none;
+    background: #11111b;
+    border: 1px solid #414868;
+    border-radius: 6px;
+    color: #cdd6f4;
+    font-size: 0.85em;
+    text-align: center;
+}
+
+.dv-tooltip-date {
+    display: block;
+    color: var(--db-muted);
+}
+
+/* Tables */
+.db-grid {
+    width: 90%;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.db-grid .card {
+    width: auto;
+    margin: 0;
+}
+
+.db-table {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+    font-size: 0.9em;
+}
+
+.db-table th {
+    color: var(--db-muted);
+    font-weight: normal;
+    text-align: left;
+    border-bottom: 1px solid #414868;
+    padding: 6px 4px;
+}
+
+.db-table td {
+    padding: 6px 4px;
+    border-bottom: 1px solid #313244;
+    vertical-align: top;
+}
+
+.db-num {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.db-row-label {
+    display: block;
+    word-break: break-all;
+}
+
+/* Thin meter under each row label: blue on a lighter step of the same hue */
+.db-meter {
+    display: block;
+    height: 4px;
+    margin-top: 4px;
+    background: #2f3a5c;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.db-meter span {
+    display: block;
+    height: 100%;
+    background: var(--db-bar);
+    border-radius: 2px;
+}
+
+.db-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+@media (max-width: 480px) {
+    .db-toolbar,
+    .db-tiles,
+    .db-grid {
+        width: 100%;
+    }
+}
+
+/* Handbook (docs/OPERATIONS.md, rendered by Markdown.tsx) */
+.db-handbook {
+    line-height: 1.55;
+}
+
+.db-handbook h2 {
+    font-size: 1.4em;
+    margin: 0 0 8px;
+}
+
+.db-handbook h3 {
+    font-size: 1.15em;
+    margin: 24px 0 8px;
+}
+
+.db-handbook p,
+.db-handbook li {
+    max-width: 75ch;
+}
+
+.db-handbook li {
+    margin-bottom: 4px;
+}
+
+.md-table-wrap {
+    overflow-x: auto; /* wide tables scroll inside the card */
+}
+
+.md-table td {
+    min-width: 8em;
+}
+
+.md-table td:first-child {
+    min-width: 10em;
+}
+
+/* Long URLs, paths and commands wrap instead of running past the card on phones */
+.db-handbook p a,
+.db-handbook li a,
+.db-handbook p code,
+.db-handbook li code,
+.md-table a {
+    overflow-wrap: anywhere;
+}
+
+/* The per-day table scrolls inside its card on narrow screens. */
+.db-scroll {
+    overflow-x: auto;
+}
+
+.db-table-days td:first-child {
+    white-space: nowrap;
+}
+
+/* Deploys tab (DeploysPanel.tsx) */
+.db-tile-value-sm {
+    font-size: 1.4em;
+}
+
+.db-badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: 0.8em;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.db-badge-good {
+    color: #a6e3a1;
+}
+
+.db-badge-bad {
+    color: #f38ba8;
+}
+
+.db-badge-warn {
+    color: #f9e2af;
+}
+
+.db-badge-muted {
+    color: var(--db-muted);
+}
+
+.db-sub-line {
+    display: block;
+    color: var(--db-muted);
+    font-size: 0.85em;
+}
+
+.db-nowrap {
+    white-space: nowrap;
+}
+
+.db-commit {
+    min-width: 14em;
+}
+
+.db-list {
+    margin: 12px 0 0;
+    padding-left: 1.2em;
+}
+
+.db-list li {
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.db-card code {
+    font-size: 0.9em;
+}

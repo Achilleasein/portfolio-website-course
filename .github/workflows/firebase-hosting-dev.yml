@@ -1,0 +1,51 @@
+# Every push to dev is checked and deployed to one stable preview channel
+# ("dev"), so the next release can be tried before the dev -> main PR.
+
+name: Deploy dev preview
+on:
+  push:
+    branches:
+      - dev
+  # Started by the dependabot_merge job (firebase-hosting-pull-request.yml)
+  # after it merges, since its merge doesn't trigger the push event.
+  workflow_dispatch:
+# Only the newest dev commit matters: a new push cancels the older run.
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: true
+jobs:
+  checks_and_preview:
+    # Off until you've done docs/SETUP.md: needs the Firebase secret.
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+      - run: npm ci
+      - name: Typecheck site
+        run: npm run typecheck
+      - run: npm --prefix functions ci
+      - name: Typecheck + unit-test functions
+        run: npm run test:functions
+      - name: Build site
+        run: npm run build
+      - uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a # v0.11.0
+        id: deploy
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_YOUR_PROJECT_ID }}
+          projectId: your-project-id
+          channelId: dev
+          # Refreshed on every push; only expires after 30 days without one.
+          expires: 30d
+      # Same checks as after a live deploy (tools/smoke-test.mjs), without
+      # the rollback: a broken preview only needs fixing.
+      - name: Check the preview
+        run: node tools/smoke-test.mjs "${{ steps.deploy.outputs.details_url || 'https://your-project-id--dev-abc123.web.app' }}" --build build

@@ -1,0 +1,23 @@
+{
+  "name": "functions",
+  "private": true,
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc && node -e \"require('fs').mkdirSync('docs',{recursive:true});require('fs').copyFileSync('../docs/OPERATIONS.md','docs/OPERATIONS.md')\"",
+    "serve": "npm run build && firebase emulators:start --only functions,hosting",
+    "deploy": "firebase deploy --only functions",
+    "test": "npm run build && node --test \"lib/**/*.test.js\""
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0",
+    "nodemailer": "^10.6.1"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^8.0.2",
+    "typescript": "^7.0.2"
+  }
+}

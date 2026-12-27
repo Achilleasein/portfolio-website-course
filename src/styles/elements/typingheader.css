@@ -1,0 +1,45 @@
+/* The <h1> wrapping the typing header keeps the old look (the span sets the size) */
+.typing-heading {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+:root {
+  --terminal-color: #9ecef4;
+}
+
+.terminal-header {
+  color: var(--terminal-color);
+  font-size: 2em;
+  display: inline-block; /* Ensures width matches the text */
+  white-space: nowrap; /* Prevents wrapping */
+  overflow: visible;
+  box-sizing: border-box;
+  padding-right: 0.25em; /* Adds space before cursor */
+  text-align: left; /* Ensures text aligns to the left */
+  width: auto; /* Prevents stretching */
+}
+
+/* Blinking cursor effect */
+.cursor {
+  display: inline-block;
+  width: 0.25em;
+  /* As tall as the capital letters, sitting on the baseline, so its top and
+     bottom line up with the text */
+  height: 0.72em;
+  height: 1cap;
+  vertical-align: baseline;
+  background-color: var(--terminal-color);
+  animation: blink 1s step-end infinite;
+}
+
+
+@keyframes blink {
+  0%, 100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}

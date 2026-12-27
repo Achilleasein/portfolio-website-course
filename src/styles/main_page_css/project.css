@@ -1,0 +1,63 @@
+/* Projects page. Each card has a text block (title, description, links) and a
+   thumbnail. Narrow screens stack the thumbnail above the text; wide screens
+   put the text left and the thumbnail right. */
+.project-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.project-card {
+    display: grid;
+    grid-template-areas:
+        "image"
+        "text";
+    gap: 10px;
+}
+
+.project-text {
+    grid-area: text;
+    min-width: 0;
+}
+
+.project-text > :first-child {
+    margin-top: 0;
+}
+
+.project-image {
+    grid-area: image;
+    display: block;
+    width: 240px;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background-color: #1e1e2e;
+    border: 1px solid #414868;
+    border-radius: 8px;
+}
+
+/* Project titles are <h2> (directly under the page <h1>) but keep the
+   size they had as <h3> */
+.project-title {
+    font-size: 1.17em;
+}
+
+/* Phones: center the thumbnails in the cards */
+@media (max-width: 600px) {
+    .project-image {
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+/* ---- Tablets and up: text left, small thumbnail top-right ---- */
+@media (min-width: 700px) {
+    .project-card {
+        grid-template-areas: "text image";
+        grid-template-columns: minmax(0, 1fr) 240px;
+        column-gap: 32px;
+        align-items: start;
+    }
+}

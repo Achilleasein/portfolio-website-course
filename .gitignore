@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Build output (vite build -> build/, see vite.config.ts)
+build/
+dist/
+*.tsbuildinfo
+
+# Firebase CLI deploy cache and emulator/debug logs
+.firebase/
+firebase-debug.log*
+firebase-debug.*.log*
+ui-debug.log*
+firestore-debug.log*
+
+# Environment variables / secrets
+.env
+.env.*
+*.env
+# Service account keys must never be committed
+*-firebase-adminsdk-*.json
+service-account*.json
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Caches
+.cache/
+.eslintcache
+.vite/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Local helper files
+initialize_firebase.sh
+example_pkg_json
+/build-ssr

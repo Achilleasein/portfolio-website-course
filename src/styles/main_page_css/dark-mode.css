@@ -1,0 +1,10 @@
+/* Dark mode styles */
+body.dark-mode {
+    background-color: #121212;
+    color: #f9f9f9;
+}
+
+body.dark-mode .project {
+    background: #1e1e1e;
+    border-color: #333;
+}

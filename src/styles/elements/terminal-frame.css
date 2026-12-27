@@ -1,0 +1,89 @@
+/* Terminal window frame for images and other content
+   (components/TerminalFrame.tsx). Same colours as the landing page's
+   terminal header (terminal-header.css). */
+.terminal-frame {
+    --tf-bg: #012f47;
+    --tf-fg: #e0e0e0;
+
+    max-width: 640px;
+    margin: 16px auto;
+    border: 1px solid #000;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--tf-bg);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.tf-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 10px;
+    background: #000;
+    color: #ddd;
+    font-family: system-ui, sans-serif;
+    font-size: 12px;
+}
+
+.tf-dot {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #e95420;
+}
+
+.tf-title {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tf-controls {
+    color: #aaa;
+    letter-spacing: 10px;
+}
+
+.tf-body {
+    padding: 6px 8px 8px;
+    color: var(--tf-fg);
+    font-family: "Ubuntu Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.3;
+}
+
+.tf-prompt {
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tf-user,
+.tf-host { color: #4ec94e; }
+.tf-path { color: #6ea8ff; }
+
+.tf-content img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.tf-content a {
+    display: block;
+}
+
+.tf-caption {
+    padding: 6px 10px;
+    background: #000;
+    color: #aaa;
+    font-family: "Ubuntu Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+}
+
+/* Narrow screens: drop the hostname so the command fits */
+@media (max-width: 600px) {
+    .tf-host { display: none; }
+}

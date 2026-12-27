@@ -1,0 +1,20 @@
+/* @theme course */
+@import 'default';
+:root { --color-background: #1e1e2e; --color-foreground: #cdd6f4; }
+section { width: 1280px; height: 720px; padding: 56px 72px; background: #1e1e2e; color: #cdd6f4; font: 28px/1.45 -apple-system, 'Segoe UI', Roboto, sans-serif; justify-content: flex-start; }
+section h1, section h2 { color: #89b4fa; border: 0; margin: 0 0 28px; }
+section h1 { font-size: 60px; } section h2 { font-size: 42px; }
+section.title { justify-content: center; } section.title p { color: #a6adc8; font-size: 32px; }
+section li { margin: 10px 0; } section strong { color: #f9e2af; } section a { color: #89b4fa; }
+section code { background: #313244; color: #cdd6f4; padding: 2px 8px; border-radius: 5px; font-size: .88em; }
+section pre { background: #11111b; border: 1px solid #414868; border-radius: 8px; padding: 18px 24px; font-size: 21px; line-height: 1.45; color: #cdd6f4; }
+section pre code { background: none; padding: 0; font-size: 1em; color: #cdd6f4; }
+section pre code span { color: #cdd6f4; }
+section blockquote { color: #cdd6f4; border-left: 5px solid #89b4fa; }
+section pre code .hljs-regexp, section pre code .hljs-selector-id, section pre code .hljs-selector-attr { color: #f9e2af; }
+section pre code .hljs-comment { color: #a6adc8; } section pre code .hljs-string { color: #a6e3a1; } section pre code .hljs-keyword, section pre code .hljs-built_in { color: #cba6f7; }
+section pre code .hljs-attr, section pre code .hljs-title, section pre code .hljs-name, section pre code .hljs-tag, section pre code .hljs-type { color: #89b4fa; } section pre code .hljs-number, section pre code .hljs-literal { color: #fab387; }
+section pre code .hljs-params, section pre code .hljs-variable, section pre code .hljs-property, section pre code .hljs-subst, section pre code .hljs-meta { color: #cdd6f4; }
+section table { font-size: 24px; width: 100%; display: table; } section table tr, section table td, section table th { background: transparent !important; border-color: #414868; color: #cdd6f4; padding: 9px 14px; }
+section table th { color: #89b4fa; text-align: left; }
+section::after { color: #a6adc8; font-size: 18px; } section footer { color: #a6adc8; font-size: 18px; }

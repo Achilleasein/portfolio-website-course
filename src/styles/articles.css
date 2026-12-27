@@ -1,0 +1,214 @@
+/* Styles for the article list */
+.article-list {
+  list-style-type: none; /* Remove bullet points */
+  padding: 0; /* Remove default padding */
+  display: flex;
+  flex-direction: column;
+  gap: 10px; /* Spacing between cards */
+}
+
+.article-list-item {
+  margin: 0; /* Remove default list item margin */
+}
+
+.article-card {
+  background: rgba(40, 42, 54, 0.92);
+  border: 1px solid #414868;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s, box-shadow 0.2s;
+  width: 90%;
+  margin: 0 auto; /* Center the card */
+}
+
+.article-card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
+}
+
+.article-link {
+  display: flex; /* Use flexbox to align title/description and date */
+  justify-content: space-between; /* Push date to the right */
+  align-items: center; /* Vertically center items */
+  width: 100%; /* Make the link occupy the whole card */
+  text-decoration: none; /* Remove text decoration */
+  color: inherit; /* Keep color scheme consistent */
+}
+
+.article-date {
+  margin-left: auto; /* Push the date to the far right */
+  font-size: 0.8em; /* Make the date text smaller */
+  color: #cdd6f4; /* Adjust color */
+  white-space: nowrap; /* Prevent wrapping */
+}
+
+/* Main Content */
+main,
+.page-main {
+  width: 100%;
+  max-width: 1600px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;  /* Spacing between sections */
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .article-card {
+      width: 95%; /* Adjust width for smaller screens */
+  }
+
+}
+
+@media (max-width: 768px) {
+  .article-card {
+      width: 100%; /* Adjust width for smaller screens */
+      padding: 15px; /* Adjust padding for smaller screens */
+  }
+
+  .article-link {
+      flex-direction: column; /* Stack title/description and date vertically */
+      align-items: flex-start; /* Align items to the start */
+  }
+
+  .article-date {
+      margin-left: 0; /* Remove left margin */
+      margin-top: 10px; /* Add top margin */
+  }
+}
+
+
+/* Article list: the whole (zoomed) card is the click target. The link's ::after
+   stretches over the card, so the padding and the zoomed edge are clickable. */
+.article-list-card {
+  position: relative;
+}
+
+.article-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* Only the title is underlined and highlighted, never the description */
+.article-card-link,
+.article-card-link:hover {
+  text-decoration: none;
+  color: inherit;
+}
+
+.article-card-link h2 {
+  text-underline-offset: 0.15em;
+}
+
+.article-list-card:hover .article-card-link h2,
+.article-card-link:focus-visible h2 {
+  color: #89b4fa;
+  text-decoration: underline;
+}
+
+.article-card-link:focus-visible {
+  outline: none;
+}
+
+.article-list-card:has(.article-card-link:focus-visible) {
+  outline: 2px solid #89b4fa;
+  outline-offset: 2px;
+}
+
+/* Date · reading time */
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 12px;
+  font-size: 0.85em;
+  color: #a6adc8;
+}
+
+/* Article page: the meta line sits at the top of the card */
+.article-page > .article-meta {
+  margin: 0 0 4px;
+}
+
+/* ---- Code in articles: blocks (CodeBlock.tsx), inline code and keys ----
+   Scoped to .article-page so other <pre>s on the site (ASCII art)
+   keep their own look. */
+.article-page pre,
+.article-page code,
+.article-page kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.9em;
+}
+
+.code-block {
+  position: relative;
+  margin: 12px 0;
+}
+
+.article-page pre {
+  margin: 0;
+  padding: 12px 14px;
+  padding-right: 88px; /* room for the copy button */
+  overflow-x: auto; /* long commands scroll instead of widening the page */
+  background: #11111b;
+  border: 1px solid #414868;
+  border-left: 3px solid #89b4fa;
+  border-radius: 6px;
+  color: #cdd6f4;
+  line-height: 1.5;
+}
+
+.article-page pre code {
+  font-size: inherit;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.article-page code {
+  padding: 0.1em 0.35em;
+  background: #11111b;
+  border: 1px solid #414868;
+  border-radius: 4px;
+  color: #cdd6f4;
+}
+
+.article-page a code {
+  color: inherit; /* keep the link colour */
+}
+
+.article-page kbd {
+  padding: 0.05em 0.4em;
+  background: #313244;
+  border: 1px solid #585b70;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: #cdd6f4;
+}
+
+.copy-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 0.8em;
+  color: #cdd6f4;
+  background: #313244;
+  border: 1px solid #585b70;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.copy-button:hover {
+  background: #45475a;
+}
+
+.copy-button[data-copied="true"] {
+  color: #a6e3a1;
+  border-color: #a6e3a1;
+}

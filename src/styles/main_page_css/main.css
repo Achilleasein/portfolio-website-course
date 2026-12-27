@@ -1,0 +1,196 @@
+/* Main Content */
+main,
+.page-main {
+    width: 100%;
+    max-width: 1600px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  
+}
+
+.card {
+    background: rgba(40, 42, 54, 0.92);
+    border: 1px solid #414868;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s, box-shadow 0.2s;
+    width: 90%;
+    margin: 0 auto; /* Center the card */
+}
+
+.card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* CV page: captcha + download button */
+.cv-download {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.recaptcha-container {
+    /* No clipping: the widget draws its own rounded border, and rounding the
+       container cut into it at the corners. */
+    line-height: 0;
+    width: fit-content;
+}
+
+.primary-button {
+    padding: 10px 20px;
+    font: inherit;
+    font-size: 16px;
+    color: white;
+    background-color: #32325C;
+    border: 1px solid #414868;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.primary-button:hover:not(:disabled) {
+    background-color: #45457a;
+}
+
+.primary-button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+/* Contact page: email/phone links centered under the form */
+.contact-links-below {
+    text-align: center;
+}
+
+/* Contact form */
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    width: 100%;
+}
+
+.form-row .form-field {
+    flex: 1 1 220px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+}
+
+.form-field label {
+    color: #89b4fa;
+    font-weight: bold;
+}
+
+.form-field input,
+.form-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    font: inherit;
+    color: #cdd6f4;
+    background: rgba(30, 32, 46, 0.9);
+    border: 1px solid #414868;
+    border-radius: 6px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    /* Same colour as the blinking cursor in the page headers */
+    caret-color: var(--terminal-color, #9ecef4);
+}
+
+/* Monospace, like typing in a terminal */
+.form-field input,
+.form-field textarea {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 0.95em;
+}
+
+.form-field textarea {
+    resize: vertical;
+    min-height: 140px;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+    outline: none;
+    border-color: #89b4fa;
+    box-shadow: 0 0 0 2px rgba(137, 180, 250, 0.35);
+}
+
+.form-hint {
+    align-self: flex-end;
+    font-size: 0.85em;
+    color: #a6adc8;
+}
+
+.form-error {
+    margin: 0;
+    color: #f38ba8;
+}
+
+/* Off-screen rather than display:none, which some bots detect and skip. */
+.form-honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+/* The contact card doesn't zoom on hover: it moves the fields while typing. */
+.card.contact-form-card:hover {
+    transform: none;
+}
+
+.project-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.project {
+    border: 1px solid #6c7086;
+    border-radius: 8px;
+    padding: 10px;
+    background: rgba(30, 32, 46, 0.9);
+    color: #cdd6f4;
+    flex: 1;
+}
+
+@media (max-width: 768px) {
+    .card {
+      width: 100%; /* Make the card full width on smaller screens */
+      padding: 10px; /* Adjust padding for smaller screens */
+    }
+  
+    .card p {
+      font-size: 1em; /* Adjust font size for smaller screens */
+    }
+  
+    #download-cv-button {
+      width: 100%; /* Make the button full width on smaller screens */
+      padding: 10px; /* Adjust padding for smaller screens */
+    }
+  }
+.captcha-unavailable p {
+    margin: 0 0 8px;
+}
+
+.captcha-unavailable p:last-child {
+    margin-bottom: 0;
+}
