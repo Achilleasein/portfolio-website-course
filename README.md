@@ -16,7 +16,8 @@ that way. All content is placeholders, so you can make it yours.
 | 5 | [Shipping it](course/05-shipping/README.md) | CI, previews, smoke tests, rollback, dependencies and cost |
 | 6 | [Keeping it safe](course/06-keeping-it-safe/README.md) | Threats, sign-in, headers, a honeypot, and AI assistants |
 
-Each folder has a lesson plan (`README.md`), the slides (`slides.html`, open it
+Each folder has a longer text to read on your own (`reading.md`), a lesson plan
+(`README.md`), the slides (`slides.html`, open it
 in a browser and press **P** for speaker notes) and their source (`slides.md`).
 How to teach it is in [`course/README.md`](course/README.md).
 

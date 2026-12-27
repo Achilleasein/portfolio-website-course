@@ -1,6 +1,7 @@
 # Lecture 6: Keeping it safe
 
-Slides: [`slides.html`](slides.html) (source: [`slides.md`](slides.md))
+Slides: [`slides.html`](slides.html) (source: [`slides.md`](slides.md)) ·
+In depth: [`reading.md`](reading.md)
 
 ## Goals
 

@@ -1,6 +1,7 @@
 # Lecture 3: Pages for everyone
 
-Slides: [`slides.html`](slides.html) (source: [`slides.md`](slides.md))
+Slides: [`slides.html`](slides.html) (source: [`slides.md`](slides.md)) ·
+In depth: [`reading.md`](reading.md)
 
 ## Goals
 

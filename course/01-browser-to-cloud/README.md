@@ -1,6 +1,7 @@
 # Lecture 1: From the browser to the cloud
 
-Slides: [`slides.html`](slides.html) (source: [`slides.md`](slides.md))
+Slides: [`slides.html`](slides.html) (source: [`slides.md`](slides.md)) ·
+In depth: [`reading.md`](reading.md)
 
 ## Goals
 

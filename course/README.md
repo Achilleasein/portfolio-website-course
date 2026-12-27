@@ -26,6 +26,13 @@ starts with the minutes for that slide, and they add up to 30.
 
 If you run late, shorten the demo: each lesson plan says what to skip.
 
+## The reading
+
+`reading.md` in each folder tells the same story at length: the reasons, the
+alternatives and what each decision costs. Use it to prepare, hand it out
+afterwards, or read it instead of coming. It ends with questions that have no
+single right answer, which work well for starting a discussion.
+
 ## Before the first lecture
 
 ```sh

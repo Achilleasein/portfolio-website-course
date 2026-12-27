@@ -98,7 +98,7 @@ const Dashboard   = lazy(() => import('content/dashboard/MasterDashboard'));
 - The dashboard brings the whole sign-in library. Visitors never load it.
 
 <!--
-3 min. Code splitting. Show the build output: the dashboard's file is by far the largest. The rule of thumb: first screen in the main bundle, the rest lazy.
+3 min. Code splitting. Show the build output: after the main file, the dashboard's is by far the largest. The rule of thumb: first screen in the main bundle, the rest lazy.
 -->
 
 ---
