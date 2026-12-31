@@ -107,13 +107,13 @@ const ContactForm: React.FC = () => {
 
         {/* Honeypot: hidden from people and screen readers. Bots that fill in
             every field give themselves away, and the server silently drops them. */}
-        <div className="form-honeypot" aria-hidden="true">
+        <div className="form-extra" aria-hidden="true">
           <label htmlFor="cf-website">Website</label>
           <input id="cf-website" name="website" type="text" tabIndex={-1} autoComplete="off"
             value={website} onChange={(e) => setWebsite(e.target.value)} />
         </div>
 
-        <div className="recaptcha-container" ref={containerRef}></div>
+        <div className={`recaptcha-container${captchaStatus === 'failed' ? '' : ' is-reserved'}`} ref={containerRef}></div>
         {captchaStatus === 'failed' && (
           <CaptchaUnavailable alternative="You can email or call me with the links below this form instead." />
         )}

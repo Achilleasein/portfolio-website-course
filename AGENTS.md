@@ -6,6 +6,7 @@ file, so edit it here.
 
 - `docs/ARCHITECTURE.md`: how the parts fit together, and what must stay in sync.
 - `docs/SETUP.md`: making it a real site.
+- `docs/TESTING.md`: what is checked, when, and how a rollback works.
 
 ## Rules
 
@@ -25,5 +26,6 @@ file, so edit it here.
 ## Before committing
 
 ```sh
-npm run typecheck && npm run build && npm run test:functions
+npm run check:quick    # while working
+npm run check          # before every push
 ```

@@ -1,0 +1,14 @@
+{
+  "name": "e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser and emulator tests. Kept apart from the site so nothing here can end up in it.",
+  "scripts": {
+    "test": "playwright test",
+    "test:live": "playwright test --config playwright.live.config.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0"
+  }
+}

@@ -10,18 +10,28 @@
     "deploy": "firebase deploy --only hosting",
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "test:functions": "npm --prefix functions test"
+    "test:functions": "npm --prefix functions test",
+    "test:tools": "node --test \"tools/*/*.test.mjs\"",
+    "test:emulators": "node tools/checks/emulators.mjs",
+    "test:browser": "npm --prefix e2e test --",
+    "audit:shipped": "npm audit --omit=dev --audit-level=low && npm --prefix functions audit --omit=dev --audit-level=low",
+    "check": "node tools/checks/check.mjs",
+    "check:quick": "node tools/checks/check.mjs --quick",
+    "check:full": "node tools/checks/check.mjs --full",
+    "setup:e2e": "npm --prefix e2e ci && npm --prefix e2e exec -- playwright install chromium webkit firefox",
+    "hooks": "git config core.hooksPath .githooks",
+    "deploy:functions": "node tools/deploy/functions.mjs"
   },
   "dependencies": {
     "firebase": "^13.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-icons": "^5.7.0",
-    "react-router-dom": "^7.18.6"
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "firebase-tools": "^15.37.0",

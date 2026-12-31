@@ -13,7 +13,7 @@ that way. All content is placeholders, so you can make it yours.
 | 2 | [The front end](course/02-front-end/README.md) | React, routing, code splitting, and content as files |
 | 3 | [Pages for everyone](course/03-pages-for-everyone/README.md) | Pre-rendering, metadata, real 404s and accessibility |
 | 4 | [A small backend](course/04-small-backend/README.md) | Cloud Functions, validation, counting visits without tracking |
-| 5 | [Shipping it](course/05-shipping/README.md) | CI, previews, smoke tests, rollback, dependencies and cost |
+| 5 | [Shipping it](course/05-shipping/README.md) | Checks, previews, a tested rollback, dependencies and cost |
 | 6 | [Keeping it safe](course/06-keeping-it-safe/README.md) | Threats, sign-in, headers, a honeypot, and AI assistants |
 
 Each folder has a longer text to read on your own (`reading.md`), a lesson plan
@@ -37,10 +37,15 @@ The captcha, the contact form and the dashboard need a Firebase project: see
 ## Check it
 
 ```sh
-npm run typecheck
-npm run build
-npm --prefix functions install && npm run test:functions
+npm --prefix functions install
+npm run check:quick    # seconds
+npm run setup:e2e      # once: the browser tests and their browsers, about 500 MB
+npm run check          # under a minute: also every page in Chrome, and the functions
+npm run hooks          # optional: runs that before each push
 ```
+
+What each step finds, and how the rollback works, is in
+[`docs/TESTING.md`](docs/TESTING.md). The functions tests need Java 21 or newer.
 
 ## License
 

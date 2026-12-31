@@ -1,0 +1,10 @@
+#!/bin/sh
+# Runs the checks before every push. Switched on with "npm run hooks".
+# In a hurry, or pushing only to share work in progress: git push --no-verify
+# (GitHub still runs everything before it deploys).
+zero=$(git hash-object --stdin </dev/null | tr '0-9a-f' '0')
+while read -r _ local _ _; do
+  [ "$local" = "$zero" ] || pushing=1   # deleting a branch needs no checks
+done
+[ -n "$pushing" ] || exit 0
+exec npm run --silent check

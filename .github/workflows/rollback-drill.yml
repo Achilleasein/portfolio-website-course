@@ -1,0 +1,42 @@
+# Proves once a month that the rollback works, on a preview channel that is
+# deleted afterwards (tools/deploy/rollback-drill.mjs). A safety net nobody
+# tests is one that fails on the day it's needed.
+
+name: Rollback drill
+on:
+  schedule:
+    - cron: "40 6 1 * *" # the 1st of each month, UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rollback-drill
+jobs:
+  drill:
+    # Off until you've done docs/SETUP.md.
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            e2e/package-lock.json
+      - run: npm ci
+      - run: npm --prefix e2e ci
+      - run: npm --prefix e2e exec -- playwright install --with-deps chromium
+      - run: npm run build
+      - name: Service account for the Firebase CLI
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_YOUR_PROJECT_ID }}
+        run: (umask 077 && printf '%s' "$SA" > "$RUNNER_TEMP/sa.json")
+      - name: Break a preview and bring it back
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: node tools/deploy/rollback-drill.mjs

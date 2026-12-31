@@ -4,6 +4,8 @@ import { BrowserRouter, useLocation } from 'react-router-dom';
 import App from './App';
 import TerminalHeader from 'components/TerminalHeader';
 import LoadingScreen from 'components/LoadingScreen';
+import ErrorBoundary, { reloadOnce } from 'components/ErrorBoundary';
+import { preloadRoute } from './AppRouter';
 import { usePageViews } from './analytics';
 
 const rootElement = document.getElementById('root');
@@ -61,30 +63,35 @@ const Main = () => {
 
 const AutoShowHelloWorld: React.FC = () => {
   const location = useLocation();
-  const [showHelloWorld, setShowHelloWorld] = useState(false);
-
-  useEffect(() => {
-    if (location.pathname === "/") {
-      setShowHelloWorld(true);
-    } else {
-      setShowHelloWorld(false);
-    }
-  }, [location.pathname]); // Runs on every route change
-
-  if (!showHelloWorld) return null;
+  // Decided while rendering, not in an effect: an effect draws the page once
+  // without the header and then pushes everything down by its height.
+  if (location.pathname !== '/') return null;
   return <header><TerminalHeader /></header>;
 };
 
 
+// A release removes the previous version's files. A tab that was open during it
+// then can't load the next page's code, so get the new version instead.
+window.addEventListener('vite:preloadError', (event) => {
+  if (reloadOnce()) event.preventDefault();
+});
+
 if (rootElement) {
-  const root = ReactDOM.createRoot(rootElement);
-  root.render(
-    <React.StrictMode>
-      <BrowserRouter>
-        <Main />
-      </BrowserRouter>
-    </React.StrictMode>
-  );
+  // The pre-rendered page stays in place until its code has arrived. If that
+  // fails, render anyway: the error boundary says what to do.
+  preloadRoute(window.location.pathname)
+    .catch(() => {})
+    .then(() => {
+      ReactDOM.createRoot(rootElement).render(
+        <React.StrictMode>
+          <ErrorBoundary>
+            <BrowserRouter>
+              <Main />
+            </BrowserRouter>
+          </ErrorBoundary>
+        </React.StrictMode>
+      );
+    });
 } else {
   console.error('Root element not found!');
 }

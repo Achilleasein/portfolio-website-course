@@ -73,6 +73,10 @@ export async function render(path: string): Promise<string> {
         <App />
       </MemoryRouter>
     </StrictMode>,
+    // By default React moves large parts of a page into a hidden <div> and puts
+    // them in place with an inline script. Our CSP blocks inline scripts, so
+    // the home page was empty without JavaScript. This keeps the page whole.
+    { progressiveChunkSize: Number.POSITIVE_INFINITY },
   );
   return new Response(prelude).text();
 }

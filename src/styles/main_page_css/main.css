@@ -41,6 +41,12 @@ main,
     width: fit-content;
 }
 
+/* The widget's own height, kept free while it loads so the button under it
+   doesn't jump (the compact one on very narrow phones is taller). */
+.recaptcha-container.is-reserved {
+    min-height: 78px;
+}
+
 .primary-button {
     padding: 10px 20px;
     font: inherit;
@@ -65,6 +71,11 @@ main,
 /* Contact page: email/phone links centered under the form */
 .contact-links-below {
     text-align: center;
+}
+
+/* Keeps the icon and its address or number on one line */
+.contact-link {
+    white-space: nowrap;
 }
 
 /* Contact form */
@@ -144,7 +155,7 @@ main,
 }
 
 /* Off-screen rather than display:none, which some bots detect and skip. */
-.form-honeypot {
+.form-extra {
     position: absolute;
     left: -10000px;
     width: 1px;

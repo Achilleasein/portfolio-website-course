@@ -4,9 +4,7 @@
 name: Deploy to Firebase Hosting on PR
 on: pull_request
 permissions:
-  checks: write
   contents: read
-  pull-requests: write
 # A new push to the same PR cancels the run that is still going for the
 # previous commit, so outdated runs don't use Actions minutes.
 concurrency:
@@ -14,25 +12,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   checks:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            functions/package-lock.json
-      - run: npm ci
-      - name: Typecheck site
-        run: npm run typecheck
-      - name: Build site
-        run: npm run build
-      - run: npm --prefix functions ci
-      - name: Typecheck + unit-test functions
-        run: npm run test:functions
+    permissions:
+      contents: read
+    uses: ./.github/workflows/checks.yml
 
   build_and_preview:
     needs: checks
@@ -42,18 +24,34 @@ jobs:
     if: ${{ vars.DEPLOY_ENABLED == 'true' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && github.head_ref != 'dev' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
-      - run: npm ci && npm run build
-      - uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a # v0.11.0
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_YOUR_PROJECT_ID }}
-          projectId: your-project-id
+          name: site-build
+          path: build
+      - name: Service account for the Firebase CLI
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_YOUR_PROJECT_ID }}
+        run: (umask 077 && printf '%s' "$SA" > "$RUNNER_TEMP/sa.json")
+      - name: Deploy a preview for this PR
+        id: deploy
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: node tools/deploy/hosting.mjs deploy "pr${{ github.event.pull_request.number }}" --expires 7d
+      - name: Say where it is
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: echo "Preview (7 days) $URL" >> "$GITHUB_STEP_SUMMARY"
 
   # Dependabot's weekly PR into dev merges itself once the checks above pass
   # and tools/dependabot/check-update.mjs agrees: every version new to a lock

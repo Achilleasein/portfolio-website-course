@@ -15,6 +15,7 @@ nav {
 .nav-left .site-icon {
     width: 40px;
     height: 40px;
+    object-fit: contain; /* the drawing isn't square */
 }
 
 .nav-right {

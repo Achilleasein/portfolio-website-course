@@ -80,6 +80,8 @@ test('ageDays', () => {
 test('isCheckedPath', () => {
     assert.ok(isCheckedPath('package-lock.json'));
     assert.ok(isCheckedPath('functions/package.json'));
+    assert.ok(isCheckedPath('e2e/package-lock.json'));
+    assert.ok(!isCheckedPath('e2e/tests/live.spec.ts'));
     assert.ok(isCheckedPath('.github/workflows/firebase-hosting-dev.yml'));
     assert.ok(!isCheckedPath('extras/log_processor/requirements.txt'));
     assert.ok(!isCheckedPath('.github/dependabot.yml'));

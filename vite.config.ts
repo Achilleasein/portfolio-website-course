@@ -19,5 +19,7 @@ export default defineConfig({
   build: {
     // firebase.json serves hosting from build/
     outDir: "build",
+    // Which chunk belongs to which page, for tools/prerender.mjs.
+    manifest: true,
   },
 });

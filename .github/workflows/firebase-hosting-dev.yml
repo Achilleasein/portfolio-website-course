@@ -9,43 +9,55 @@ on:
   # Started by the dependabot_merge job (firebase-hosting-pull-request.yml)
   # after it merges, since its merge doesn't trigger the push event.
   workflow_dispatch:
+permissions:
+  contents: read
 # Only the newest dev commit matters: a new push cancels the older run.
 concurrency:
   group: deploy-dev
   cancel-in-progress: true
 jobs:
-  checks_and_preview:
+  checks:
     # Off until you've done docs/SETUP.md: needs the Firebase secret.
     if: vars.DEPLOY_ENABLED == 'true'
+    uses: ./.github/workflows/checks.yml
+
+  preview:
+    needs: checks
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: |
             package-lock.json
-            functions/package-lock.json
+            e2e/package-lock.json
       - run: npm ci
-      - name: Typecheck site
-        run: npm run typecheck
-      - run: npm --prefix functions ci
-      - name: Typecheck + unit-test functions
-        run: npm run test:functions
-      - name: Build site
-        run: npm run build
-      - uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a # v0.11.0
-        id: deploy
+      - run: npm --prefix e2e ci
+      - run: npm --prefix e2e exec -- playwright install --with-deps chromium
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_YOUR_PROJECT_ID }}
-          projectId: your-project-id
-          channelId: dev
-          # Refreshed on every push; only expires after 30 days without one.
-          expires: 30d
-      # Same checks as after a live deploy (tools/smoke-test.mjs), without
-      # the rollback: a broken preview only needs fixing.
+          name: site-build
+          path: build
+      - name: Service account for the Firebase CLI
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_YOUR_PROJECT_ID }}
+        run: (umask 077 && printf '%s' "$SA" > "$RUNNER_TEMP/sa.json")
+      - name: Deploy to the dev channel
+        id: deploy
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        # Refreshed on every push; only expires after 30 days without one.
+        run: node tools/deploy/hosting.mjs deploy dev --expires 30d
+      # The same checks as after a live deploy, without the rollback: a broken
+      # preview only needs fixing.
       - name: Check the preview
-        run: node tools/smoke-test.mjs "${{ steps.deploy.outputs.details_url || 'https://your-project-id--dev-abc123.web.app' }}" --build build
+        env:
+          BASE_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          node tools/smoke-test.mjs "$BASE_URL" --build build
+          npm --prefix e2e run test:live

@@ -27,6 +27,7 @@ updates:
     directories:
       - /
       - /functions
+      - /e2e
     multi-ecosystem-group: weekly
     patterns: ["*"]
     cooldown:

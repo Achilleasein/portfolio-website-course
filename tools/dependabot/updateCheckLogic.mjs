@@ -96,5 +96,5 @@ export function verdict({ young = [], majors = [], otherPaths = [] }) {
 
 /** Files CI checks. Anything else in a Dependabot PR (e.g. extras/) waits for review. */
 export function isCheckedPath(path) {
-    return /^(package\.json|package-lock\.json|functions\/package(-lock)?\.json|\.github\/workflows\/[^/]+\.ya?ml)$/.test(path);
+    return /^(package\.json|package-lock\.json|(functions|e2e)\/package(-lock)?\.json|\.github\/workflows\/[^/]+\.ya?ml)$/.test(path);
 }

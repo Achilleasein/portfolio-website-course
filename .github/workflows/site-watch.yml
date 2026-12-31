@@ -1,0 +1,47 @@
+# Looks at the live site between releases. The site can break without one: an
+# expired password, a Google outage, the billing kill switch. It opens an issue
+# (GitHub sends an email) and closes it when the site is fine again. It never
+# rolls back: an older version of the pages wouldn't fix any of those.
+
+name: Watch the live site
+on:
+  schedule:
+    - cron: "23 5,11,17,23 * * *" # four times a day, UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: site-watch
+jobs:
+  look:
+    # Off until you've done docs/SETUP.md.
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Check the live site, twice if it fails
+        id: look
+        run: |
+          node tools/smoke-test.mjs https://example.com > look.txt || { sleep 120; node tools/smoke-test.mjs https://example.com > look.txt; }
+      - name: Open or close the issue
+        if: always() && steps.look.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.look.outcome }}
+          TITLE: The live site is failing its checks
+        run: |
+          cat look.txt
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$TITLE in:title" --json number --jq '.[0].number // empty')
+          if [ "$OUTCOME" = failure ] && [ -z "$open" ]; then
+            { echo "Two tries, two minutes apart. What failed:"; echo; echo '```'; grep FAIL look.txt; echo '```'; echo; echo "What to do: docs/OPERATIONS.md, \"When something breaks\"."; } > issue.md
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file issue.md
+          elif [ "$OUTCOME" = success ] && [ -n "$open" ]; then
+            gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment "All checks pass again."
+          fi

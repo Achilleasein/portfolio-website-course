@@ -22,4 +22,4 @@ what you'd want to know at 2 a.m. when something is broken.
 
 1. Work on `dev` and check the preview.
 2. Open a pull request from `dev` to `main` and merge it with a merge commit.
-3. Deploy the functions by hand if they changed.
+3. If the functions changed: `npm run deploy:functions -- <name>`. It checks, and goes back if something fails.

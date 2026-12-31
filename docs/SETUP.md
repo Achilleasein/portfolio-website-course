@@ -46,6 +46,9 @@ npx firebase deploy --only firestore:rules,functions
 npm run build && npx firebase deploy --only hosting
 ```
 
+From then on use `npm run deploy:functions`, which can go back. It needs the
+`gcloud` tool, and your account in `tools/deploy/functions.mjs`.
+
 The functions deploy needs the `billing-cap` topic and service account from
 "Cost limits" below.
 
@@ -90,6 +93,7 @@ VITE_COUNT_LOCALHOST=1 VITE_AUTH_EMULATOR=http://127.0.0.1:9099 VITE_RECAPTCHA_S
 npx firebase emulators:start --only auth,firestore,functions,hosting   # http://127.0.0.1:5002
 ```
 
-Both files are git-ignored. Contact form emails are printed instead of sent.
+Both files are git-ignored. Remove them before `npm run check`, which brings its own.
+Contact form emails are printed instead of sent.
 The dashboard's CSP blocks the sign-in emulator, so test the dashboard in a
 browser that ignores the CSP (Playwright's `bypassCSP`).

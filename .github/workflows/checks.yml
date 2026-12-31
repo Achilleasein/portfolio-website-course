@@ -1,17 +1,32 @@
-# The checks on every push to main, without deploying anything. Pull requests
-# run the same ones in firebase-hosting-pull-request.yml.
+# Everything a version must pass before it may be deployed. The three deploy
+# workflows call this, so a preview and a release are held to the same checks.
+# The same steps run locally with "npm run check:full" (docs/TESTING.md).
+#
+# It builds once and keeps that build as "site-build": the deploy jobs publish
+# exactly the files that were tested.
+
 name: Checks
 on:
+  # Also on its own, so a copy without a Firebase project is checked too.
   push:
     branches: [main]
+  workflow_call:
+    inputs:
+      browsers:
+        description: JSON list of Playwright projects, one job each
+        type: string
+        default: '["chrome", "safari", "firefox"]'
 permissions:
   contents: read
 jobs:
-  checks:
+  code:
+    name: Code and build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -20,8 +35,97 @@ jobs:
             package-lock.json
             functions/package-lock.json
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm run build
       - run: npm --prefix functions ci
-      - run: npm run test:functions
-      - run: node --test "tools/dependabot/*.test.mjs"
+      - name: Typecheck site
+        run: npm run typecheck
+      - name: Typecheck + unit-test functions
+        run: npm run test:functions
+      - name: Test the tools and the values that must agree
+        run: npm run test:tools
+      - name: Look for secrets
+        run: node tools/checks/secrets.mjs
+      - name: Known holes in what visitors or functions run
+        run: npm run audit:shipped
+      - name: Build site
+        run: npm run build
+      - name: Check the build
+        run: node tools/checks/check-build.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-build
+          path: build
+          retention-days: 3
+          if-no-files-found: error
+
+  emulators:
+    name: Functions, database, sign-in
+    needs: code
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm --prefix functions ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-build
+          path: build
+      - name: Run the functions in the emulators
+        run: npm run test:emulators
+
+  browsers:
+    name: Browser (${{ matrix.browser }})
+    needs: code
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: ${{ fromJSON(inputs.browsers || '["chrome", "safari", "firefox"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            e2e/package-lock.json
+      - run: npm ci
+      - run: npm --prefix e2e ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-build
+          path: build
+      - name: Install the browser
+        env:
+          ENGINE: ${{ matrix.browser == 'safari' && 'webkit' || matrix.browser == 'firefox' && 'firefox' || 'chromium' }}
+        run: npm --prefix e2e exec -- playwright install --with-deps "$ENGINE"
+      - name: Test every page
+        env:
+          PROJECTS: ${{ matrix.browser == 'chrome' && '--project=desktop --project=phone' || format('--project={0}', matrix.browser) }}
+        run: npm --prefix e2e test -- $PROJECTS
+      - name: Keep the report of a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-report-${{ matrix.browser }}
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7

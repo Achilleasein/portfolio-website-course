@@ -67,7 +67,7 @@ async function publishTimes(name) {
     return timesCache.get(name);
 }
 
-for (const dir of ['', 'functions/']) {
+for (const dir of ['', 'functions/', 'e2e/']) {
     const lockPath = `${dir}package-lock.json`;
     if (!changed.includes(lockPath)) continue;
     const baseLock = json(atBase(lockPath));

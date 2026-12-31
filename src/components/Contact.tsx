@@ -54,14 +54,17 @@ const ProtectedLink: React.FC<ProtectedLinkProps> = ({ encoded, scheme, label, i
 
     return (
         <a
+            className="contact-link"
             href={href ?? '#contact'}
-            aria-label={label}
             onMouseEnter={arm}
             onFocus={arm}
             onTouchStart={arm}
             onClick={handleClick}
         >
             {icon}{' '}
+            {/* The name for screen readers. Not an aria-label: that hides the
+                visible text from checks that compare the two. */}
+            <span className="visually-hidden">{label}</span>
             <span
                 aria-hidden="true"
                 onCopy={handleCopy}
@@ -86,7 +89,7 @@ export const ContactLinks: React.FC = () => (
 const ContactSection: React.FC = () => {
     return (
         <>
-        <TypingHeader text="Contact" />
+        <TypingHeader text="Contact" as="h2" />
         <ContactLinks />
         </>
     );

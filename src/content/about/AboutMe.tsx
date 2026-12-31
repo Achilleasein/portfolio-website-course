@@ -60,7 +60,7 @@ const AboutMe: React.FC = () => {
           <p>Placeholder: a short bio in your own words.</p>
           <p>Tick the box below to download the CV.</p>
           <div className="cv-download">
-            <div className="recaptcha-container" ref={containerRef}></div>
+            <div className={`recaptcha-container${captchaStatus === 'failed' ? '' : ' is-reserved'}`} ref={containerRef}></div>
             {captchaStatus === 'failed' && (
               <CaptchaUnavailable alternative="Email me with the link on the Contact page and I'll send you the CV." />
             )}

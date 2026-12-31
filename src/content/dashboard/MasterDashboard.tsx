@@ -196,7 +196,9 @@ const MasterDashboard: React.FC = () => {
 
   // The handbook comes from the server (owner only), never from the bundle.
   useEffect(() => {
-    if (!user || view !== 'handbook' || doc.kind === 'ready' || doc.kind === 'loading') return;
+    // Only from 'idle'. Loading again on 'error' would repeat for as long as
+    // the page is open: that sent thousands of requests in one afternoon.
+    if (!user || view !== 'handbook' || doc.kind !== 'idle') return;
     setDoc({ kind: 'loading' });
     (async () => {
       try {
@@ -304,7 +306,10 @@ const MasterDashboard: React.FC = () => {
                 {doc.kind === 'ready' ? (
                   <Markdown text={doc.text} />
                 ) : doc.kind === 'error' ? (
-                  <p className="form-error" role="alert">{doc.text}</p>
+                  <>
+                    <p className="form-error" role="alert">{doc.text}</p>
+                    <button type="button" className="db-link-button" onClick={() => setDoc({ kind: 'idle' })}>Try again</button>
+                  </>
                 ) : (
                   <p className="db-muted" role="status">Loading the handbook…</p>
                 )}

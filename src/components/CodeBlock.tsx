@@ -47,7 +47,8 @@ const CodeBlock: React.FC<{ code: string }> = ({ code }) => {
 
   return (
     <div className="code-block">
-      <pre>
+      {/* Focusable, so long lines can be scrolled with the keyboard */}
+      <pre tabIndex={0}>
         <code>{code}</code>
       </pre>
       <button type="button" className="copy-button" onClick={handleCopy} data-copied={state === 'copied'}>

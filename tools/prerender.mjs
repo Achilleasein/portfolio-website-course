@@ -9,8 +9,10 @@
 //
 // With JavaScript on, the pre-rendered markup stays hidden and the app renders
 // as before, so the terminal-style reveal still plays without a flash of the
-// page beforehand. The CSP blocks inline scripts but allows inline styles,
-// hence the <style>/<noscript> pair.
+// page beforehand. If the app hasn't started after SHOW_AFTER_S (its script
+// failed to load, or the connection is very slow), the markup shows itself.
+// The CSP blocks inline scripts but allows inline styles, hence the
+// <style>/<noscript> pair.
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -39,14 +41,47 @@ const lazyCss = readdirSync(resolve(BUILD, 'assets'))
   .map((f) => `<link rel="stylesheet" href="/assets/${f}">`)
   .join('');
 
+const SHOW_AFTER_S = 5;
 const HIDE = [
-  '<style>#root>[data-prerendered]{display:none}</style>',
-  `<noscript><style>#root>[data-prerendered]{display:block}</style>${lazyCss}</noscript>`,
+  `<style>#root>[data-prerendered]{visibility:hidden;animation:prerendered-show 0s ${SHOW_AFTER_S}s forwards}@keyframes prerendered-show{to{visibility:visible}}</style>`,
+  `<noscript><style>#root>[data-prerendered]{visibility:visible;animation:none}</style>${lazyCss}</noscript>`,
 ].join('\n    ');
+
+// The page's own chunk (and its styles), requested along with the main script
+// instead of only once that has run.
+const manifest = JSON.parse(readFileSync(resolve(BUILD, '.vite/manifest.json'), 'utf8'));
+const PAGE_MODULES = {
+  '/cv': 'src/content/about/AboutMe.tsx',
+  '/contact': 'src/content/ContactPage.tsx',
+  '/projects': 'src/components/Projects.tsx',
+  '/articles': 'src/content/articles_gen_dir/LandingPageArticles.tsx',
+  '/articles/*': 'src/content/articles_gen_dir/ArticleRenderer.tsx',
+  '/404': 'src/404.tsx',
+};
+function preloads(path) {
+  if (path === '/') return [];
+  const module = PAGE_MODULES[path.startsWith('/articles/') ? '/articles/*' : path];
+  if (!manifest[module]) throw new Error(`prerender: no built chunk for ${path} (${module})`);
+  const js = new Set();
+  const css = new Set();
+  const visit = (key) => {
+    const chunk = manifest[key];
+    if (js.has(chunk.file) || chunk.isEntry) return;
+    js.add(chunk.file);
+    chunk.css?.forEach((f) => css.add(f));
+    chunk.imports?.forEach(visit);
+  };
+  visit(module);
+  return [
+    ...[...js].map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`),
+    ...[...css].map((f) => `<link rel="stylesheet" crossorigin href="/${f}">`),
+  ];
+}
 
 for (const page of [...pages, notFoundPage]) {
   const body = await render(page.path);
   if (body.length < 200) throw new Error(`prerender: ${page.path} rendered almost nothing`);
+  if (/<script|<div hidden/.test(body)) throw new Error(`prerender: ${page.path} needs an inline script to show its content, which the CSP blocks`);
 
   const url = `${SITE}${page.path}`;
   let html = template;
@@ -64,6 +99,7 @@ for (const page of [...pages, notFoundPage]) {
     // Tags aren't shown on the page; they're only here, for search engines and link previews.
     ...(page.tags ?? []).map((t) => `<meta property="article:tag" content="${esc(t)}">`),
     page.tags?.length && `<meta name="keywords" content="${esc(page.tags.join(', '))}">`,
+    ...preloads(page.path),
     HIDE,
   ]
     .filter(Boolean)
@@ -78,3 +114,4 @@ for (const page of [...pages, notFoundPage]) {
 }
 
 rmSync(SSR, { recursive: true, force: true });
+rmSync(resolve(BUILD, '.vite'), { recursive: true, force: true }); // the manifest

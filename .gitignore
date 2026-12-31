@@ -40,3 +40,7 @@ npm-debug.log*
 initialize_firebase.sh
 example_pkg_json
 /build-ssr
+
+# Browser test results
+/e2e/test-results/
+/e2e/playwright-report/

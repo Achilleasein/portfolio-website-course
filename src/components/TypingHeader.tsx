@@ -8,6 +8,8 @@ interface TypingHeaderProps {
   delayBeforeStart?: number;
   className?: string;
   onComplete?: () => void;
+  /** The heading's level: a page has one h1, so sections use h2. */
+  as?: 'h1' | 'h2';
 }
 
 /**
@@ -19,6 +21,7 @@ const TypingHeader: React.FC<TypingHeaderProps> = ({
   delayBeforeStart = 0,
   className = '',
   onComplete,
+  as: Heading = 'h1',
 }) => {
   // Reduced motion: show the whole title straight away, without typing it.
   const [reducedMotion] = useState(
@@ -78,10 +81,10 @@ const TypingHeader: React.FC<TypingHeaderProps> = ({
   // Combine the default 'terminal-header' class with any additional classes
   const combinedClassName = `terminal-header ${className}`.trim();
 
-  // A real <h1> for screen readers/SEO, named with the full title so the
+  // A real heading for screen readers/SEO, named with the full title so the
   // typing animation isn't announced letter by letter.
   return (
-    <h1 className="typing-heading" aria-label={text}>
+    <Heading className="typing-heading" aria-label={text}>
       <span
         ref={elementRef}
         className={combinedClassName}
@@ -90,7 +93,7 @@ const TypingHeader: React.FC<TypingHeaderProps> = ({
         {displayedText}
         <span className="cursor" />
       </span>
-    </h1>
+    </Heading>
   );
 };
 
