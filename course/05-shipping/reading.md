@@ -12,12 +12,42 @@ they mean that a mistake is caught by the cheapest step that can catch it.
 | Types | a missing field, a wrong name | seconds |
 | Unit tests | a wrong decision | seconds |
 | Build | a page that comes out empty | a minute |
+| Tests in a browser | a button that does nothing, a page that jumps | a minute |
 | Preview | "it looks odd on my phone" | minutes, needs a person |
 | Smoke test | a missing route, header or file | minutes |
+| Browser on the live site | a script that crashes | minutes |
 | Rollback | everything else, before many see it | minutes |
 
 A new kind of mistake usually means a new line in one of these steps. Choose
 the highest one that could have caught it.
+
+## Checks people really run
+
+The best check is worth nothing if it's skipped, and slow checks get skipped.
+`npm run check` does in 40 seconds what would take a few minutes one after the
+other, because whatever doesn't depend on something else runs at the same
+time. If one step fails, the others still finish. Nothing is more tiring than
+repairing one fault to learn about the next.
+
+There are three sizes. The small one takes seconds and is for while you work.
+The middle one runs by itself before each push. The large one adds the other
+browsers. GitHub runs the same steps again, because "it passed on my
+computer" is a sentence about your computer.
+
+One detail there is easy to miss. The checks build the site once and the
+deploy publishes *those* files. If the deploy built the site again, you'd be
+publishing something nobody has tested. Nearly always it would be the same.
+
+Some of the cheapest checks compare the project with itself. The list of pages
+is written down in five places. The form and the server each know how long a
+message may be. A dozen lines read both and compare them. They take
+milliseconds, and find the mistake that otherwise looks like a
+mysterious fault two weeks later.
+
+A test that sometimes fails is a different matter. It's tempting to run it
+again. But it's telling you something: either the test is guessing, or the site is
+sometimes broken. After the third "just run it again", nobody believes red
+any more.
 
 ## A preview is worth more than a description
 
@@ -43,6 +73,14 @@ the page that uses the new one, and remove the old form later. With one user it
 looks like pedantry. With a thousand it's the only way that doesn't break
 something for a few minutes each time.
 
+The tab from an hour ago has another problem. Its pages are split into files
+(lecture 2), and the names contain a fingerprint of the content. A release
+replaces them. When the visitor clicks on "Projects", the old tab asks for a
+file that's gone. On this site the screen simply went empty. Now the page
+notices, loads itself again and shows the new version. It does so once a
+minute at most, since a page that reloads for ever is worse than one that says
+"this didn't load".
+
 ## What a smoke test is for
 
 Unit tests ask: is the logic right? A smoke test asks: is it switched on? It
@@ -59,11 +97,36 @@ answer 401. If it ever answers 200, the site looks perfectly healthy and is
 wide open. Things that must not happen need a check as much as things that
 must.
 
+And all of these only *read* the page. None of them runs it. If the script
+crashes on its first line, the HTML still looks perfect, every file is there, and
+the smoke test is content. The visitor has a page where nothing works. So a real
+browser opens the main pages as well, right after the deploy.
+
 If a check fails, the previous version comes back by itself. That's possible
 because a version is a complete set of files that is never changed, only
 replaced. Rolling back means pointing to the old set again. The functions
 don't have this, and neither does the data. That's worth remembering when you
 decide where to be careful.
+
+## Practising the fall
+
+This site had a rollback for a long time. It was well thought out, it was
+described in the handbook, and it had never been used. When we finally tried it
+with a script that crashes, the checks passed and the rollback never began.
+Nothing in it was wrong. Nobody had woken it up.
+
+Looking closer brought up more. If the version to go back to couldn't be read,
+the release went ahead anyway, without a net. If the checks were cancelled or
+took too long, that didn't count as a failure. And nobody asked afterwards
+whether the old version was really back.
+
+So there's a drill. A script publishes a good version on a temporary address,
+then one that crashes, and expects the checks to refuse it. It rolls back, and
+expects them to pass. It runs once a month by itself and takes the same path as
+a real release. The first time, the old version was back after 13 seconds.
+
+It's the same with backups, spare keys and fire exits. Having them is a
+feeling. Having used them is knowledge.
 
 ## The tests that never ran
 
@@ -111,6 +174,13 @@ A related point is names that can move. `@v0` of a build step is a label, and
 its owner can attach it to different code tomorrow. That code then runs with
 your deploy key. A commit hash can't be moved.
 
+Pinning goes only as deep as you look. The step that deployed this site was
+pinned to a commit. That commit contained a line which downloaded the *newest*
+version of a command-line tool, on every deploy, and handed it the key. The
+label was fixed and the content wasn't. When you pin something, read what it
+fetches while it runs. Here a small script replaced it, which uses the version in
+the project's own lock file.
+
 ## The bill as part of the design
 
 Cloud services charge by use, and use isn't in your hands. A loop in your own
@@ -128,6 +198,7 @@ in code.
 
 ## To think about
 
-1. Which of your checks have you seen fail? When was the last time?
+1. Which of your checks have you seen fail? When was the last time? And your
+   rollback: when did it last run?
 2. What's the one step in your deploy that only one person knows?
 3. Your cloud bill is ten times as high tomorrow. Who notices, and when?

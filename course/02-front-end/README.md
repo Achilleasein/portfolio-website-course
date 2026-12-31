@@ -68,7 +68,7 @@ Add a page `/uses` that lists the tools you use. Use
 <details>
 <summary>Answer</summary>
 
-A component in `src/content/`, a lazy `<Route>` in `AppRouter.tsx`, a link in
+A component in `src/content/`, `page(…)` and a line in `routes` in `AppRouter.tsx`, a link in
 `Nav.tsx`, an entry in `pages` in `src/entry-server.tsx`, and `/uses` in
 `STATIC_PAGES` in both `tools/sitemap.ts` and `functions/src/statsLogic.ts`.
 Forget `entry-server.tsx` and the build has no `uses.html`: the page works

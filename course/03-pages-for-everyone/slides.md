@@ -77,18 +77,39 @@ html = replaceOnce(html, /<title>[^<]*<\/title>/,
 
 ## No flash, and still works without JavaScript
 
-```html
-<style>#root > [data-prerendered] { display: none }</style>
-<noscript>
-  <style>#root > [data-prerendered] { display: block }</style>
-</noscript>
+```css
+#root > [data-prerendered] {
+  visibility: hidden;
+  animation: prerendered-show 0s 5s forwards;   /* visible after 5 s */
+}
 ```
 
-- With JavaScript: the copy stays hidden and the app draws the page
-- Without: the copy **is** the page
+- The app starts: it replaces the copy before anyone sees it
+- The script never arrives: after five seconds the copy **is** the page
+- JavaScript is off: a `<noscript>` style shows it at once
 
 <!--
-3 min. The usual way is hydration: React takes over the existing HTML. That needs the server and browser output to match exactly, and this site has browser-only state such as "intro already played". Hiding the copy is simpler. The price: visitors wait for the script before they see the page. A fair question for the audience: would you pay it?
+3 min. The usual way is hydration: React takes over the existing HTML. That needs the server and browser output to match exactly, and this site has browser-only state such as "intro already played". Hiding the copy is simpler. The price: visitors wait for the script. The five seconds are for a script that fails to load, which <noscript> doesn't cover: scripting is on, it just didn't arrive. No script is needed for this, so nothing can break it.
+-->
+
+---
+
+## A true story: the page that was there, and empty
+
+- The home page's HTML had all its text. The build check passed
+- But React had put it in a hidden block, to be moved by a small **inline script**
+- Our security policy blocks inline scripts
+- Without JavaScript: a menu, a footer, and nothing between
+
+```js
+const text = await page.locator('#main-content').innerText();
+expect(text.length).toBeGreaterThan(500);
+```
+
+**Check what people see, not what the file contains.**
+
+<!--
+2 min. React does this with large pages; one option in src/entry-server.tsx turns it off. Two good ideas, streaming and a strict policy, cancelled each other out. The test is in e2e/tests/pages.spec.ts, slightly shortened: a real browser with JavaScript off.
 -->
 
 ---
@@ -157,7 +178,7 @@ curl -s localhost:4173/contact | grep -o '<title>.*</title>'
 ```
 
 <!--
-8 min. Script in README.md.
+7 min. Script in README.md.
 -->
 
 ---
@@ -165,12 +186,12 @@ curl -s localhost:4173/contact | grep -o '<title>.*</title>'
 ## Take away
 
 - Build once, serve real HTML
-- Make the build fail loudly
+- Make the build fail loudly, and look at the result as a visitor would
 - A 404 is an answer, not an error to hide
 - What you take over from the browser, you must do yourself
 
 **Next:** the parts that do need a server.
 
 <!--
-5 min with questions.
+4 min with questions.
 -->

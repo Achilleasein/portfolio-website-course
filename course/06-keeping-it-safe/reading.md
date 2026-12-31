@@ -59,6 +59,14 @@ The field was there all along, in every token. The mistake wasn't a broken
 check. It was a question nobody had asked: *when does this end?* It's a good one
 to ask of every key, link, invitation and permission.
 
+Ask it of the deploy key too. The usual way to let GitHub publish a site is a
+key file stored as a secret, and such a key works until somebody deletes it.
+Cloud providers now offer something better, called workload identity or OIDC:
+GitHub proves for each run which repository and branch it is, and gets access
+for an hour. There's nothing to steal, because nothing is kept. And whichever
+you use, look at what it may do. The command that sets it up tends to be
+generous, and a key that publishes pages doesn't need to manage users.
+
 ## The policy as a second lock
 
 If an attacker manages to get a script into your page, it runs with all the
@@ -80,6 +88,31 @@ It pays to read a real one line by line, in `firebase.json`:
 
 The dashboard has a different list, because it needs the sign-in service and
 not the captcha. Each page gets what it needs and no more.
+
+Headers have a trap of their own: more than one place can set them. Our
+functions mark private answers with "don't store this". The hosting in front had
+a general rule for all addresses, "check before you reuse", and that replaced
+the stricter one. Reading the code, you'd have sworn it was right. Only looking at
+the real answer showed it. So check headers from outside, on the deployed
+site, where the visitor is.
+
+## The name on the envelope
+
+Something that's easy to forget, because it isn't on the website: a domain can
+also be used as the sender of an email. Anyone can write any address there,
+just as anyone can write any name on the back of an envelope. Whether the
+receiver believes it depends on three notes in your domain's DNS:
+
+- **SPF** lists who may send mail for the domain.
+- **DKIM** signs the mail, so that a change shows.
+- **DMARC** says what to do with mail that fails: nothing, spam folder, refuse.
+
+A domain that never sends mail needs them most, since nobody would miss the
+real ones, and it's done in five minutes: an SPF note that says "nobody"
+(`v=spf1 -all`) and a DMARC note that says "refuse" (`v=DMARC1; p=reject`). A
+third, an empty mail address (`MX 0 .`), says that it doesn't receive any
+either. Look up a domain you own with `dig TXT` and `dig TXT _dmarc.` in front
+of the name. Many people are surprised.
 
 ## The honeypot
 

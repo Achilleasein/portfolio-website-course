@@ -26,7 +26,7 @@ Lecture 6 · Threats, sign-in, headers, a honeypot and AI
 | A cloud account | miners | one small instance per function, cost cap |
 | The dashboard | the curious | owner check on the server |
 | Visitors' trust | anyone injecting a script | Content-Security-Policy |
-| The deploy key | attackers of our suppliers | pinned actions, two-week rule |
+| The deploy key | attackers of our suppliers | pinned actions and tools, two-week rule |
 
 <!--
 3 min. A threat model is this table and nothing more. Without it you protect what's interesting instead of what's valuable. Make one for something you work on.

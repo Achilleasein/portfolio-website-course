@@ -97,6 +97,19 @@ usually all you have is a network address, which a whole office can share and
 an attacker can change. So there are two layers: one per visitor, which is
 polite, and one for the whole day, which is firm.
 
+## Your own code is a visitor too
+
+The limits were made for strangers. The first to run into them was the site
+itself: a mistake in the dashboard made one open tab repeat a failed request
+without a pause (lecture 2 has the details). One small instance refused most of
+them with "too many requests", the cost stayed capped, and the public
+functions weren't affected, because each has an instance of its own.
+
+It went unnoticed for weeks. A limit that works quietly hides the problem it
+protects you from. So look at the logs now and then, and ask of every "too many
+requests" who sent it. If a request may be repeated by a program, give it a
+longer pause each time and an end.
+
 ## Making decisions testable
 
 `stats.ts` talks to the database and is awkward to test. `statsLogic.ts`

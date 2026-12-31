@@ -55,8 +55,32 @@ For a site where the first second decides whether people stay, hydration is
 worth the trouble. Here it wasn't. What matters is knowing what you gave up.
 
 `<noscript>` is easily misunderstood, by the way. It means "scripting is
-switched off", not "the script failed". If the script file can't be loaded,
-the copy stays hidden. How would you handle that case?
+switched off", not "the script failed". In a tunnel, behind a strict company
+filter or during a bad release, scripting is on and the file still doesn't
+come. For a long time this site stayed dark in that case. Now the style that
+hides the copy also ends after five seconds, by itself. It's a CSS animation
+and not a timer in JavaScript, because the thing that catches a failure
+shouldn't depend on what failed.
+
+## There, and still not visible
+
+This happened too. The build wrote the whole home page into the HTML and
+checked that the text was long enough. Everything was green. Without
+JavaScript, visitors saw a menu and a footer with nothing between them.
+
+React has a clever way to send large pages. It sends the frame first, puts the
+rest in a hidden block, and adds a tiny script that moves it into place. The
+site has a strict security policy that blocks scripts written into the page
+(lecture 6). Each of the two is a good idea. Together they left the text in the
+hidden block for ever.
+
+Nobody had made a mistake you could point to. The check asked the wrong question:
+"is the text in the file?" instead of "can somebody read it?" Those are the
+same until they aren't. So now a real browser opens each page with JavaScript
+off and counts the visible text. And because the cause is known, the build also
+stops if a page contains an inline script at all.
+
+When you write a check, ask how it could pass while the visitor sees nothing.
 
 ## The honesty of a 404
 

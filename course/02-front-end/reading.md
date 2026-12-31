@@ -19,6 +19,15 @@ list need a `key`, because React has to recognise the same item when the order
 changes. Side effects such as timers and requests live in `useEffect`, because
 they belong to a moment, not to a description.
 
+An effect runs again when something it depends on changes, and that needs
+care. The dashboard once had an effect that said "if the document isn't loaded
+yet, fetch it". When the server refused, the state changed to "error". That's
+a change, and the document still wasn't loaded, so the effect fetched it again.
+One open tab sent thousands of requests in half an hour. The mistake is easy to
+make, because nobody had tried what happens when the server says no. The effect now
+fetches only when it's asked to, and a failure ends with a "Try again" button.
+A person clicks slowly. An effect doesn't.
+
 ## Content as data
 
 Look at `src/content/home/Experience.tsx`. On top there's a list of plain
@@ -65,7 +74,20 @@ download it for a page only the owner opens.
 separate file and is fetched when the route is first shown. `Suspense` says
 what to show meanwhile; here nothing, because it's a matter of milliseconds.
 
-The home page is deliberately *not* lazy. It's what most people see first, and
+"Nothing" turned out to be a choice with consequences. With no content, the
+footer moved up to the top of the window, and jumped down again when the page
+arrived. React also waits up to 300 milliseconds before it replaces a
+fallback, so that it doesn't flicker. So the site has a small helper, `page()`
+in `AppRouter.tsx`. For the first page it fetches the code *before* drawing
+anything, and a page that's already there is drawn at once. The pre-rendered
+copy asks for that file together with the main one, so nobody waits for the
+second after the first.
+
+Things that move while you read have a name, layout shift, and a number:
+below 0.1 counts as good. This site had up to 0.25 on a phone, in a place no
+developer looks, because on a fast computer it's over before you see it.
+
+The home page is deliberately *not* split off. It's what most people see first, and
 an extra round trip there would only make it slower. Splitting isn't good in
 itself. It's good where there's a real chance the code won't be needed.
 

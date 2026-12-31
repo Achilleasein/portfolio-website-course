@@ -67,19 +67,19 @@ Adding a job is one line. TypeScript complains if a field is missing.
 ## Routes: which component for which address
 
 ```tsx
-<Routes>
-  <Route path="/" element={<LandingPage />} />
-  <Route path="/cv" element={<AboutMe />} />
-  <Route path="/articles/:fileName" element={<ArticleRenderer />} />
-  <Route path="*" element={<NotFound />} />
-</Routes>
+const routes = [
+  { path: '/', Page: LandingPage },
+  { path: '/cv', Page: AboutMe },
+  { path: '/articles/:fileName', Page: ArticleRenderer },
+  { path: '*', Page: NotFound },
+];
 ```
 
 - `:fileName` is a variable: one component for every article
 - `*` catches everything else
 
 <!--
-2 min. src/AppRouter.tsx. The browser never leaves the page: the router changes the address and swaps the component.
+2 min. src/AppRouter.tsx, shortened. The browser never leaves the page: the router changes the address and swaps the component.
 -->
 
 ---
@@ -89,8 +89,8 @@ Adding a job is one line. TypeScript complains if a field is missing.
 ```tsx
 import LandingPage from './content/LandingPage';
 
-const ContactPage = lazy(() => import('content/ContactPage'));
-const Dashboard   = lazy(() => import('content/dashboard/MasterDashboard'));
+const ContactPage = page(() => import('content/ContactPage'));
+const Dashboard   = page(() => import('content/dashboard/MasterDashboard'));
 ```
 
 - The first page is in the main file
@@ -98,7 +98,7 @@ const Dashboard   = lazy(() => import('content/dashboard/MasterDashboard'));
 - The dashboard brings the whole sign-in library. Visitors never load it.
 
 <!--
-3 min. Code splitting. Show the build output: after the main file, the dashboard's is by far the largest. The rule of thumb: first screen in the main bundle, the rest lazy.
+3 min. Code splitting. page() is a few lines around React.lazy: it can fetch the code before the first drawing, so nothing jumps (the reading says why). Show the build output: after the main file, the dashboard's is by far the largest. The rule of thumb: first screen in the main bundle, the rest on demand.
 -->
 
 ---
