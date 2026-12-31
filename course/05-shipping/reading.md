@@ -104,8 +104,8 @@ browser opens the main pages as well, right after the deploy.
 
 If a check fails, the previous version comes back by itself. That's possible
 because a version is a complete set of files that is never changed, only
-replaced. Rolling back means pointing to the old set again. The functions
-don't have this, and neither does the data. That's worth remembering when you
+replaced. Rolling back means pointing to the old set again. For the functions
+it's harder, as the next section shows, and the data doesn't have it at all. That's worth remembering when you
 decide where to be careful.
 
 ## Practising the fall
@@ -124,6 +124,13 @@ So there's a drill. A script publishes a good version on a temporary address,
 then one that crashes, and expects the checks to refuse it. It rolls back, and
 expects them to pass. It runs once a month by itself and takes the same path as
 a real release. The first time, the old version was back after 13 seconds.
+
+Then we tried the same with the functions, and that rollback didn't work either.
+Google deletes the built image of an old version after a day, so there was
+nothing left to start. The failed attempt also blocked the next deploy. And after
+a rollback that did work, the next version was deployed and never reached anyone.
+All the tests had passed, because they tested our idea of how Google Cloud
+behaves. Now the script keeps the old source and can build it again.
 
 It's the same with backups, spare keys and fire exits. Having them is a
 feeling. Having used them is knowledge.

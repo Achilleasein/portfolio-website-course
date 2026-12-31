@@ -124,15 +124,32 @@ npm run deploy:functions -- sendContact       # only this one
 ```
 
 It refuses uncommitted changes, runs the tests, notes what each function is
-serving, deploys, and checks the live site. If the deploy or the checks fail, it
-sends the traffic back to the noted revisions and checks again.
+serving, saves the source of that version, deploys, and checks the live site. If
+the deploy or the checks fail, it goes back and checks again:
+
+1. It sends the traffic to the noted revision. This takes seconds, but works only
+   while the image of that revision exists, and Google deletes images after a day.
+2. If that fails, it deploys the saved source, which takes about 75 seconds per
+   function. The bad version stays live during that time.
+
+After a switch the traffic stays on that revision, also when something newer is
+deployed. The script lets it follow the latest one again on the next deploy; plain
+`firebase deploy` doesn't, and the new version would never go live.
+
+To try it for real, commit a harmless change to a function (a response header, for
+example) without pushing it, and run this. It deploys, pretends the checks failed
+and goes back:
+
+```sh
+npm run deploy:functions -- --drill=rebuild recordHit    # or --drill=switch
+```
 
 Its limits:
 
 - The checks only see refusals (no captcha, no sign-in). Whether the CV
   downloads and a message arrives, you have to try.
 - It goes back one step, right away. For anything older, check out that commit
-  and deploy the function from there: Google deletes old images after a day or so.
+  and deploy the function from there.
 
 ## What isn't covered
 

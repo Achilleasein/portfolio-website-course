@@ -91,6 +91,6 @@ that has none. Then break that thing, and see your test fail.
 ## Questions that come up
 
 - **Can we see the whole rollback?** `node tools/deploy/rollback-drill.mjs` needs a Firebase project (`docs/SETUP.md`). It takes a few minutes and uses a temporary address.
-- **Why not roll back the functions by themselves too?** `tools/deploy/functions.mjs` does, when you deploy with it. Data is the part nothing brings back.
+- **Why not roll back the functions by themselves too?** `tools/deploy/functions.mjs` does, when you deploy with it. If the old version can't start any more, it builds it again from the saved source. Data is the part nothing brings back.
 - **Why are functions deployed by hand?** They change rarely, and the deploy key for pages then can't touch them. With more changes, automate it.
 - **Two weeks is long for a security fix.** Yes. A fix for something that affects you goes in at once. The rule is for ordinary updates.
